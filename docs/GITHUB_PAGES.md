@@ -33,10 +33,15 @@ The script builds `client/` with the correct `/tron-rescue-engine/` base path, c
 
 ## Option B — GitHub Actions (recommended long-term)
 
-The repository contains `.github/workflows/deploy-pages.yml` and `.github/workflows/ci.yml`. To enable them:
+Workflow templates are provided in `docs/github-actions-templates/`:
 
-1. Ensure your GitHub credentials can push workflow files. A token needs the `workflow` scope, or use GitHub's web UI to add the files.
-2. Push the `.github/workflows/` directory to `main`.
+- `deploy-pages.yml.txt`
+- `ci.yml.txt`
+
+They are stored as `.txt` because the initial OAuth token did not have the `workflow` scope required to push files under `.github/workflows/`. To enable them:
+
+1. Copy both files into `.github/workflows/` and remove the `.txt` extension.
+2. Push them using credentials with the `workflow` scope, or add them through GitHub's web UI (**Add file → Create new file**).
 3. Open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
 4. Set repository variables under **Settings → Secrets and variables → Actions → Variables**:
    - `VITE_API_BASE` — backend origin, e.g. `https://tron-rescue-api.onrender.com` (omit for static demo)
