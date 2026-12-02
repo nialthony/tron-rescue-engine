@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-ink-950 text-slate-200 antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgba(34, 211, 238, 0.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(45, 212, 191, 0.06), transparent 55%);
+  background-attachment: fixed;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2b3a4d transparent;
+}
+*::-webkit-scrollbar { height: 8px; width: 8px; }
+*::-webkit-scrollbar-thumb { background: #2b3a4d; border-radius: 999px; }
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-ink-700/80 bg-ink-850/80 backdrop-blur-sm shadow-glow;
+  }
+  .card-pad { @apply p-5 md:p-6; }
+  .label {
+    @apply text-[11px] uppercase tracking-[0.16em] text-slate-400 font-semibold;
+  }
+  .input {
+    @apply w-full rounded-xl border border-ink-600 bg-ink-900/80 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-cyber-cyan/70 focus:ring-2 focus:ring-cyber-cyan/20;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-cyber-cyan text-ink-950 hover:bg-cyan-300;
+  }
+  .btn-ghost {
+    @apply btn border border-ink-600 bg-ink-800/60 text-slate-200 hover:border-cyber-cyan/50 hover:text-cyber-cyan;
+  }
+  .btn-danger {
+    @apply btn bg-cyber-red text-ink-950 hover:bg-rose-300;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold;
+  }
+  .table-head {
+    @apply text-left text-[11px] uppercase tracking-wider text-slate-400;
+  }
+  .table-cell {
+    @apply border-t border-ink-700/70 px-3 py-2.5 text-sm align-top;
+  }
+  .nav-link {
+    @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-400 transition hover:bg-ink-800 hover:text-slate-100;
+  }
+  .nav-link-active {
+    @apply bg-cyber-cyan/10 text-cyber-cyan border border-cyber-cyan/20;
+  }
+  .warning-banner {
+    @apply rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100;
+  }
+  .danger-banner {
+    @apply rounded-2xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-100;
+  }
+  .success-banner {
+    @apply rounded-2xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-100;
+  }
+}

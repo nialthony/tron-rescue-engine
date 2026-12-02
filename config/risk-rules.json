@@ -1,0 +1,14 @@
+{
+  "rapidOutgoingWeight": 22,
+  "repeatedDestinationWeight": 18,
+  "unexpectedSignerWeight": 25,
+  "permissionChangeWeight": 16,
+  "unusualFrequencyWeight": 10,
+  "sweeperEvidenceWeight": 25,
+  "unusualContractWeight": 8,
+  "maxScore": 100,
+  "rapidOutgoingWindowSeconds": 120,
+  "rapidOutgoingMinCount": 2,
+  "repeatedDestinationMinCount": 3,
+  "unusualFrequencyPerHour": 12
+}

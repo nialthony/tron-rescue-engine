@@ -1,0 +1,21 @@
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+data/
+logs/
+*.log
+coverage/
+.DS_Store
+.vite/
+Unselected files/
+
+# local artifacts
+*.tsbuildinfo
+.tmp-*

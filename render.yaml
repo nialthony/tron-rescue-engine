@@ -1,0 +1,33 @@
+# Render blueprint for the backend API.
+# GitHub Pages hosts the static frontend; this service hosts the Express API.
+services:
+  - type: web
+    name: tron-rescue-api
+    runtime: node
+    rootDir: server
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: tron-rescue-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        value: /var/data/tron-rescue.db
+      - key: CORS_ORIGINS
+        sync: false
+      - key: TRONGRID_API_KEY
+        sync: false
+      - key: TRON_MAINNET_ENDPOINT
+        value: https://api.trongrid.io
+      - key: TRON_NILE_ENDPOINT
+        value: https://nile.trongrid.io
+      - key: TRON_SHASTA_ENDPOINT
+        value: https://api.shasta.trongrid.io

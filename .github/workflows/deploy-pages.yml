@@ -1,0 +1,68 @@
+name: Deploy frontend to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        with:
+          node-version: 20
+        uses: actions/setup-node@v4
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Build frontend for GitHub Pages
+        working-directory: client
+        env:
+          # Project Pages URL is https://<owner>.github.io/<repo>/.
+          # For a custom domain or user/organization Pages site, set the
+          # VITE_BASE_PATH repository variable to '/'.
+          VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH || format('/{0}/', github.event.repository.name) }}
+          # Set the VITE_API_BASE repository variable to your deployed backend
+          # origin, e.g. https://tron-rescue-api.onrender.com (no trailing slash).
+          VITE_API_BASE: ${{ vars.VITE_API_BASE }}
+          # Without a backend URL, build a clearly-labeled static demo.
+          VITE_STATIC_DEMO: ${{ vars.VITE_API_BASE == '' && 'true' || 'false' }}
+        run: npm run build
+
+      - name: Disable Jekyll
+        run: touch client/dist/.nojekyll
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: client/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
