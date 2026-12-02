@@ -1,9 +1,10 @@
 import type { NetworkId, ScanResult, PreflightResult, PreparedProposal, MonitorResult } from './types';
 import bundledDemo from '../demo/demo-scan.json';
+import { getApiBase, isStaticDemoOnly } from './runtimeConfig';
 
-const BASE = ((import.meta.env.VITE_API_BASE as string | undefined) ?? '').replace(/\/$/, '');
-/** True only when the site is built as a static GitHub Pages demo. */
-export const STATIC_DEMO_ONLY = (import.meta.env.VITE_STATIC_DEMO as string | undefined) === 'true';
+/** True only when the site is a static demo and no backend has been configured. */
+export const STATIC_DEMO_ONLY = isStaticDemoOnly();
+export { isStaticDemoOnly } from './runtimeConfig';
 
 function staticDemo(network: NetworkId): ScanResult {
   const clone = JSON.parse(JSON.stringify(bundledDemo)) as ScanResult;
@@ -18,12 +19,13 @@ function staticDemo(network: NetworkId): ScanResult {
 
 function requireBackend(feature: string): never {
   throw new Error(
-    `${feature} requires the TRON Rescue Engine backend. This GitHub Pages deployment is a static demo only. Deploy the API (Render/Railway/VPS), set the VITE_API_BASE repository variable, and re-run the Pages workflow.`
+    `${feature} requires the TRON Rescue Engine backend. Open Settings and enter your backend API URL (for example https://your-api.onrender.com), then test the connection. Or deploy the API and set VITE_API_BASE at build time.`
   );
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
+  const base = getApiBase();
+  const res = await fetch(`${base}${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
@@ -48,21 +50,26 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  health: () => request<{ status: string; networks: Array<{ id: NetworkId; label: string; usdtConfigured: boolean }> }>('/api/health'),
+  health: () => {
+    if (!getApiBase() && isStaticDemoOnly()) {
+      return Promise.resolve({ status: 'static-demo', networks: [] });
+    }
+    return request<{ status: string; networks: Array<{ id: NetworkId; label: string; usdtConfigured: boolean }> }>('/api/health');
+  },
   demoScan: (network: NetworkId) =>
-    STATIC_DEMO_ONLY
+    isStaticDemoOnly()
       ? Promise.resolve(staticDemo(network))
       : request<ScanResult>(`/api/wallet/scan/demo?network=${network}`),
   scan: (address: string, network: NetworkId, persist = true) => {
-    if (STATIC_DEMO_ONLY) return requireBackend('Live wallet scanning');
+    if (isStaticDemoOnly()) return requireBackend('Live wallet scanning');
     return request<ScanResult>('/api/wallet/scan', {
       method: 'POST',
       body: JSON.stringify({ address, network, persist }),
     });
   },
-  reportUrl: (reportId: string, format: 'json' | 'csv' | 'html') => `${BASE}/api/reports/${reportId}?format=${format}`,
+  reportUrl: (reportId: string, format: 'json' | 'csv' | 'html') => `${getApiBase()}/api/reports/${reportId}?format=${format}`,
   rescueWarnings: () =>
-    STATIC_DEMO_ONLY
+    isStaticDemoOnly()
       ? Promise.resolve({
           warning:
             'STATIC DEMO: if another person has access to the same private key, they may submit competing transactions. Resource sponsorship and transaction preparation do not guarantee asset recovery.',
@@ -71,42 +78,42 @@ export const api = {
         })
       : request<{ warning: string; disclaimer: string }>('/api/rescue/warnings'),
   preflight: (payload: Record<string, unknown>) => {
-    if (STATIC_DEMO_ONLY) return requireBackend('Rescue preflight');
+    if (isStaticDemoOnly()) return requireBackend('Rescue preflight');
     return request<PreflightResult>('/api/rescue/preflight', { method: 'POST', body: JSON.stringify(payload) });
   },
   estimate: (payload: Record<string, unknown>) => {
-    if (STATIC_DEMO_ONLY) return requireBackend('Resource estimation');
+    if (isStaticDemoOnly()) return requireBackend('Resource estimation');
     return request<Record<string, unknown>>('/api/rescue/estimate', { method: 'POST', body: JSON.stringify(payload) });
   },
   prepare: (payload: Record<string, unknown>) => {
-    if (STATIC_DEMO_ONLY) return requireBackend('Transaction preparation');
+    if (isStaticDemoOnly()) return requireBackend('Transaction preparation');
     return request<PreparedProposal>('/api/rescue/prepare', { method: 'POST', body: JSON.stringify(payload) });
   },
   signingRequest: (payload: Record<string, unknown>) => {
-    if (STATIC_DEMO_ONLY) return requireBackend('Signing request');
+    if (isStaticDemoOnly()) return requireBackend('Signing request');
     return request<Record<string, unknown>>('/api/rescue/signing-request', { method: 'POST', body: JSON.stringify(payload) });
   },
   submit: (payload: Record<string, unknown>) => {
-    if (STATIC_DEMO_ONLY) return requireBackend('Transaction submission');
+    if (isStaticDemoOnly()) return requireBackend('Transaction submission');
     return request<{ submitted: boolean; result: unknown; warning: string }>('/api/rescue/submit', { method: 'POST', body: JSON.stringify(payload) });
   },
   monitor: (payload: Record<string, unknown>) => {
-    if (STATIC_DEMO_ONLY) return requireBackend('Transaction monitoring');
+    if (isStaticDemoOnly()) return requireBackend('Transaction monitoring');
     return request<MonitorResult>('/api/rescue/monitor', { method: 'POST', body: JSON.stringify(payload) });
   },
   prepareDelegation: (payload: Record<string, unknown>) => {
-    if (STATIC_DEMO_ONLY) return requireBackend('Energy delegation preparation');
+    if (isStaticDemoOnly()) return requireBackend('Energy delegation preparation');
     return request<{ proposalId: string; unsignedTransaction: unknown; warnings: string[] }>('/api/rescue/energy-delegation/prepare', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
   },
   audit: () => {
-    if (STATIC_DEMO_ONLY) return Promise.resolve({ entries: [] });
+    if (isStaticDemoOnly()) return Promise.resolve({ entries: [] });
     return request<{ entries: Array<Record<string, unknown>> }>('/api/rescue/audit');
   },
   riskRules: () =>
-    STATIC_DEMO_ONLY
+    isStaticDemoOnly()
       ? Promise.resolve({
           rules: {
             rapidOutgoingWeight: 22,

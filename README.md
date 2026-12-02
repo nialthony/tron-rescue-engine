@@ -82,7 +82,7 @@ Every section distinguishes:
 The React frontend can be deployed to GitHub Pages. GitHub Pages cannot run the Express/SQLite backend, so the workflow supports two modes:
 
 - **Static demo** (automatic when `VITE_API_BASE` is unset): synthetic data only, clearly labeled.
-- **Full app**: set the `VITE_API_BASE` repository variable to a deployed backend origin (Render/Railway/VPS).
+- **Full app**: set the `VITE_API_BASE` repository variable to a deployed backend origin (Render/Railway/VPS), or enter the backend URL at runtime in **Settings → Backend API Connection**.
 
 See [docs/GITHUB_PAGES.md](docs/GITHUB_PAGES.md) for step-by-step instructions. The backend can be deployed with the included `render.yaml`.
 

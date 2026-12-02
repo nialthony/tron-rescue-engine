@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useScan } from '../context/ScanContext';
 import { AddressLink, Badge, Card, DangerBanner, EmptyState, RiskBadge, SectionTitle, Stat, WarningBanner } from '../components/ui';
 import { formatDate, formatNumber } from '../lib/format';
-import { STATIC_DEMO_ONLY } from '../lib/api';
+import { isStaticDemoOnly } from '../lib/api';
 
 export default function Dashboard() {
   const { scan, lastScanWasDemo } = useScan();
@@ -16,14 +16,14 @@ export default function Dashboard() {
         action={<Link to="/scanner" className="btn-primary">New Wallet Scan</Link>}
       />
 
-      {STATIC_DEMO_ONLY && (
+      {isStaticDemoOnly() && (
         <div className="mb-5">
           <WarningBanner>
             <strong>STATIC GITHUB PAGES DEMO:</strong> live scanning and rescue transactions are disabled because the backend API is not configured. Load the bundled synthetic demo to explore the interface.
           </WarningBanner>
         </div>
       )}
-      {lastScanWasDemo && !STATIC_DEMO_ONLY && (
+      {lastScanWasDemo && !isStaticDemoOnly() && (
         <div className="mb-5">
           <WarningBanner>
             <strong>DEMO MODE:</strong> the loaded dataset is synthetic and was not retrieved from a blockchain. Run a real scan to replace it.

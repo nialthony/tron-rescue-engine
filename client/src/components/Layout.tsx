@@ -2,7 +2,7 @@ import { ReactNode, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useScan } from '../context/ScanContext';
 import { Badge } from './ui';
-import { STATIC_DEMO_ONLY } from '../lib/api';
+import { isStaticDemoOnly } from '../lib/api';
 
 const nav = [
   { to: '/', label: 'Dashboard', icon: 'M4 13h6V4H4v9zm0 7h6v-4H4v4zm10 0h6v-9h-6v9zm0-16v4h6V4h-6z' },
@@ -73,7 +73,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {STATIC_DEMO_ONLY && <Badge className="border-violet-400/40 bg-violet-400/10 text-violet-200">STATIC PAGES DEMO</Badge>}
+            {isStaticDemoOnly() && <Badge className="border-violet-400/40 bg-violet-400/10 text-violet-200">STATIC PAGES DEMO</Badge>}
             {(demoMode || lastScanWasDemo) && <Badge className="border-violet-400/40 bg-violet-400/10 text-violet-200">DEMO DATA</Badge>}
             <Badge className="border-emerald-400/30 bg-emerald-400/10 text-emerald-200">No private keys</Badge>
             <Badge className="border-cyber-cyan/30 bg-cyber-cyan/10 text-cyber-cyan">{network}</Badge>

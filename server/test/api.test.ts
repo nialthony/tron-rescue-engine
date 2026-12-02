@@ -19,6 +19,15 @@ describe('REST API', () => {
     vi.restoreAllMocks();
   });
 
+  it('allows GitHub Pages origins via CORS and rejects unknown origins', async () => {
+    const allowed = await request(app).get('/api/health').set('Origin', 'https://nialthony.github.io');
+    expect(allowed.status).toBe(200);
+    expect(allowed.headers['access-control-allow-origin']).toBe('https://nialthony.github.io');
+
+    const denied = await request(app).get('/api/health').set('Origin', 'https://evil.example');
+    expect(denied.status).toBe(403);
+  });
+
   it('GET /api/health reports read-only and non-custodial posture', async () => {
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);

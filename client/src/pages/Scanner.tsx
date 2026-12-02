@@ -5,7 +5,7 @@ import { useScan } from '../context/ScanContext';
 import { DEMO_ADDRESS } from '../context/demoConstants';
 import type { NetworkId } from '../lib/types';
 import { Badge, Card, ErrorBanner, SectionTitle, Spinner, SuccessBanner, WarningBanner } from '../components/ui';
-import { STATIC_DEMO_ONLY } from '../lib/api';
+import { isStaticDemoOnly } from '../lib/api';
 import { formatDate } from '../lib/format';
 
 const networks: Array<{ id: NetworkId; label: string; note: string }> = [
@@ -72,7 +72,7 @@ export default function Scanner() {
         subtitle="Inspect balances, transaction history, permissions, and resources. This module never requests private keys, signs transactions, or broadcasts anything."
       />
 
-      {STATIC_DEMO_ONLY && (
+      {isStaticDemoOnly() && (
         <div className="mb-5">
           <WarningBanner>
             <strong>Static GitHub Pages demo:</strong> live wallet scanning and rescue transactions need the backend API. You can load the bundled synthetic demo to explore the dashboard. To enable live scans, deploy the server and set the <span className="font-mono">VITE_API_BASE</span> repository variable, then re-run the Pages workflow.

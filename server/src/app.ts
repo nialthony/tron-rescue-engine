@@ -17,10 +17,30 @@ export function createApp() {
           callback(null, true);
           return;
         }
+        // GitHub Pages project sites and E2B live previews are common
+        // deployment/test origins. They are allowed explicitly so a static
+        // frontend can connect to this API without weakening other origins.
+        const allowedPatterns = [
+          /^https:\/\/[a-z0-9-]+\.github\.io$/i,
+          /^https:\/\/\d+-[a-z0-9-]+\.e2b\.app$/i,
+          /^https:\/\/[a-z0-9-]+\.onrender\.com$/i,
+          /^https:\/\/[a-z0-9-]+\.up\.railway\.app$/i,
+        ];
+        if (allowedPatterns.some((re) => re.test(origin))) {
+          callback(null, true);
+          return;
+        }
         callback(new Error(`Origin ${origin} is not allowed by CORS`));
       },
     })
   );
+  app.use((err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (err instanceof Error && /not allowed by CORS/.test(err.message)) {
+      res.status(403).json({ error: err.message });
+      return;
+    }
+    next(err);
+  });
   app.use(express.json({ limit: '1mb' }));
 
   const generalLimiter = rateLimit({

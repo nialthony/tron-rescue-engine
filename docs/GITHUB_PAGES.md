@@ -48,6 +48,12 @@ They are stored as `.txt` because the initial OAuth token did not have the `work
    - `VITE_BASE_PATH` — optional; defaults to `/<repo>/`. Use `/` for a custom domain or user/organization site.
 5. Run **Actions → Deploy frontend to GitHub Pages → Run workflow**.
 
+## Connecting a backend at runtime (no rebuild)
+
+The deployed static frontend includes **Settings → Backend API Connection**. Paste your HTTPS backend origin (for example `https://tron-rescue-api.onrender.com`), click **Test Connection**, then **Save & Reload**. The URL is stored only in that browser's localStorage. This is the fastest way to switch a static demo into a full app without rebuilding Pages.
+
+For a permanent default, set `VITE_API_BASE` at build time instead.
+
 ## Backend for full app mode
 
 GitHub Pages is HTTPS. Browsers will block calls to an insecure `http://` backend, so deploy the API with HTTPS.
@@ -68,6 +74,7 @@ For other hosts, see `DEPLOYMENT.md`.
 - A PAT is not required if you push the repository yourself. If automation needs one, use a fine-grained token with only the required permissions and revoke it after use.
 - The static demo cannot sign or broadcast transactions. It is intentionally read-only and synthetic.
 - The full Phase 2 workflow must run against the HTTPS backend. The backend still never requests private keys or seed phrases.
+- The API allows CORS from `https://<user>.github.io`, E2B preview hosts, Render, Railway, and explicitly configured `CORS_ORIGINS`. Unknown origins receive HTTP 403.
 
 ## SPA routing
 

@@ -1,11 +1,12 @@
 import { useScan } from '../context/ScanContext';
-import { api, STATIC_DEMO_ONLY } from '../lib/api';
+import { api, isStaticDemoOnly } from '../lib/api';
 import { Badge, Card, NoScan, SectionTitle, WarningBanner } from '../components/ui';
 import { formatDate } from '../lib/format';
 
-const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? '';
+import { getApiBase } from '../lib/runtimeConfig';
+
 function auditDownloadUrl(): string {
-  return `${API_BASE}/api/rescue/audit/download`;
+  return `${getApiBase()}/api/rescue/audit/download`;
 }
 
 export default function Reports() {
@@ -66,7 +67,7 @@ export default function Reports() {
       <Card className="card-pad mt-5">
         <div className="label mb-3">Phase 2 audit report</div>
         <p className="mb-4 text-sm text-slate-400">Download the rescue workflow audit log. It contains actions, addresses, proposal ids, statuses, and transaction hashes — never private keys, seed phrases, or sensitive signing material.</p>
-        {STATIC_DEMO_ONLY ? (
+        {isStaticDemoOnly() ? (
           <WarningBanner>The audit log requires the backend API. It is unavailable in this static GitHub Pages demo.</WarningBanner>
         ) : (
           <>
