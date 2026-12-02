@@ -5,76 +5,72 @@ GitHub Pages can host the React frontend, but **it cannot run the Express/SQLite
 | Mode | What works | Requirements |
 |---|---|---|
 | Static demo | Bundled synthetic dashboard, permission views, sweeper/risk UI, reports page | No backend. Clearly labeled `STATIC GITHUB PAGES DEMO`. |
-| Full app | Live wallet scans, reports, Phase 2 unsigned rescue workflow | Backend deployed on Render/Railway/VPS + `VITE_API_BASE` repository variable |
+| Full app | Live wallet scans, reports, Phase 2 unsigned rescue workflow | Backend deployed on Render/Railway/VPS + `VITE_API_BASE` at build time |
 
-The workflow automatically builds the static demo when `VITE_API_BASE` is not set.
+## Current deployment
 
-## 1. Create the repository and push
+- Repository: https://github.com/nialthony/tron-rescue-engine
+- Live site: https://nialthony.github.io/tron-rescue-engine/
+- Source branch: `main`
+- Published branch: `gh-pages` (root)
+- Mode at the time of writing: **static demo**
+
+## Option A — One-command redeploy from this workspace
+
+Static demo:
 
 ```bash
-cd tron-rescue-engine
-git init
-git add .
-git commit -m "Initial TRON Rescue Engine"
-git branch -M main
-git remote add origin https://github.com/<owner>/<repo>.git
-git push -u origin main
+./scripts-deploy-gh-pages.sh
 ```
 
-**Do not commit `.env`, API keys, or personal access tokens.** The included `.gitignore` excludes `.env`, `node_modules`, `dist`, and database files.
+Full app with a deployed backend:
 
-## 2. Enable Pages
+```bash
+VITE_API_BASE=https://your-api.example.com ./scripts-deploy-gh-pages.sh
+```
 
-1. Open the repository on GitHub.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment → Source**, select **GitHub Actions**.
-4. Push to `main` or run **Actions → Deploy frontend to GitHub Pages → Run workflow**.
+The script builds `client/` with the correct `/tron-rescue-engine/` base path, creates a `gh-pages` branch containing only the static output, force-pushes it, and GitHub Pages serves it.
 
-The site will be published at:
+## Option B — GitHub Actions (recommended long-term)
+
+The repository contains `.github/workflows/deploy-pages.yml` and `.github/workflows/ci.yml`. To enable them:
+
+1. Ensure your GitHub credentials can push workflow files. A token needs the `workflow` scope, or use GitHub's web UI to add the files.
+2. Push the `.github/workflows/` directory to `main`.
+3. Open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
+4. Set repository variables under **Settings → Secrets and variables → Actions → Variables**:
+   - `VITE_API_BASE` — backend origin, e.g. `https://tron-rescue-api.onrender.com` (omit for static demo)
+   - `VITE_BASE_PATH` — optional; defaults to `/<repo>/`. Use `/` for a custom domain or user/organization site.
+5. Run **Actions → Deploy frontend to GitHub Pages → Run workflow**.
+
+## Backend for full app mode
+
+GitHub Pages is HTTPS. Browsers will block calls to an insecure `http://` backend, so deploy the API with HTTPS.
+
+The included `render.yaml` is a Render blueprint:
+
+1. Create a Render account and connect the GitHub repository.
+2. Create a **Blueprint** from `render.yaml`.
+3. Set `CORS_ORIGINS` to `https://nialthony.github.io`.
+4. Set `TRONGRID_API_KEY` as a secret in Render.
+5. After the API is healthy at `/api/health`, redeploy the frontend with `VITE_API_BASE=https://<your-api>.onrender.com`.
+
+For other hosts, see `DEPLOYMENT.md`.
+
+## Security notes
+
+- Never commit `.env`, API keys, GitHub PATs, TRON private keys, or seed phrases.
+- A PAT is not required if you push the repository yourself. If automation needs one, use a fine-grained token with only the required permissions and revoke it after use.
+- The static demo cannot sign or broadcast transactions. It is intentionally read-only and synthetic.
+- The full Phase 2 workflow must run against the HTTPS backend. The backend still never requests private keys or seed phrases.
+
+## SPA routing
+
+The app uses `HashRouter`, so client-side routes work on GitHub Pages without server rewrites:
 
 ```text
-https://<owner>.github.io/<repo>/
+https://nialthony.github.io/tron-rescue-engine/#/scanner
+https://nialthony.github.io/tron-rescue-engine/#/rescue
 ```
 
-## 3. Optional: connect a live backend
-
-Deploy the `server/` directory using `render.yaml` (Render), Railway, or a VPS. Then:
-
-1. In GitHub, open **Settings → Secrets and variables → Actions → Variables**.
-2. Add `VITE_API_BASE` with the backend origin, for example:
-   `https://tron-rescue-api.onrender.com`
-3. Set the backend `CORS_ORIGINS` to the Pages origin:
-   `https://<owner>.github.io`
-4. Re-run the Pages workflow.
-
-For a custom domain or a user/organization Pages site, set the `VITE_BASE_PATH` repository variable to `/`. For a normal project site, the workflow uses `/<repo>/` automatically.
-
-## 4. Backend environment variables
-
-See `../.env.example` and `DEPLOYMENT.md`. At minimum:
-
-```env
-NODE_ENV=production
-APP_ENV=production
-DATABASE_URL=/var/data/tron-rescue.db
-CORS_ORIGINS=https://<owner>.github.io
-TRONGRID_API_KEY=<set-in-hosting-secret-manager>
-```
-
-## 5. Security notes
-
-- Never paste a GitHub PAT, TRON private key, or seed phrase into frontend code, issues, Actions logs, or chat.
-- A PAT is not required to deploy if you push the repository yourself. If automation needs one, use a fine-grained token with only the required repository permissions and revoke it after use.
-- The GitHub Pages static demo cannot sign or broadcast transactions. It is intentionally read-only and synthetic.
-- The full Phase 2 workflow must run against the backend over HTTPS. GitHub Pages is HTTPS by default; do not point it at an insecure `http://` backend.
-
-## 6. SPA routing
-
-The app uses `HashRouter`, so client-side routes work on GitHub Pages without server rewrites. URLs look like:
-
-```text
-https://<owner>.github.io/<repo>/#/scanner
-https://<owner>.github.io/<repo>/#/rescue
-```
-
-`public/.nojekyll` and `public/404.html` are included for static hosting compatibility.
+`client/public/.nojekyll` and a generated `404.html` are included for static hosting compatibility.
