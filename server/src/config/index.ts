@@ -9,6 +9,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().optional(),
   SERVER_PORT: z.coerce.number().int().positive().optional(),
   APP_ENV: z.string().default('development'),
+  /** Number of trusted reverse-proxy hops (Render/Railway use one). */
+  TRUST_PROXY: z.coerce.number().int().min(0).max(10).optional(),
   DATABASE_URL: z.string().default('./data/tron-rescue.db'),
   CORS_ORIGIN: z.string().optional(),
   CORS_ORIGINS: z.string().optional(),
@@ -55,6 +57,7 @@ export const config = {
   appEnv: env.APP_ENV,
   nodeEnv: env.NODE_ENV,
   port: env.SERVER_PORT ?? env.PORT ?? 4000,
+  trustProxy: env.TRUST_PROXY ?? 0,
   databaseUrl: env.DATABASE_URL,
   tronGridApiKey: env.TRONGRID_API_KEY ?? '',
   corsOrigins: (env.CORS_ORIGINS ?? env.CORS_ORIGIN ?? 'http://localhost:5173')

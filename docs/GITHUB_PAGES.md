@@ -13,7 +13,8 @@ GitHub Pages can host the React frontend, but **it cannot run the Express/SQLite
 - Live site: https://nialthony.github.io/tron-rescue-engine/
 - Source branch: `main`
 - Published branch: `gh-pages` (root)
-- Mode at the time of writing: **static demo**
+- Frontend build: **full app** connected to an API backend
+- A hosted backend is still required for permanent production availability
 
 ## Option A — One-command redeploy from this workspace
 
@@ -58,13 +59,24 @@ For a permanent default, set `VITE_API_BASE` at build time instead.
 
 GitHub Pages is HTTPS. Browsers will block calls to an insecure `http://` backend, so deploy the API with HTTPS.
 
-The included `render.yaml` is a Render blueprint:
+The included `render.yaml` uses Render's **Free** web-service plan. It intentionally has no persistent disk. Free services sleep after 15 minutes without inbound traffic, and local SQLite data is lost when the service redeploys, restarts, or spins down.
 
-1. Create a Render account and connect the GitHub repository.
-2. Create a **Blueprint** from `render.yaml`.
-3. Set `CORS_ORIGINS` to `https://nialthony.github.io`.
-4. Set `TRONGRID_API_KEY` as a secret in Render.
-5. After the API is healthy at `/api/health`, redeploy the frontend with `VITE_API_BASE=https://<your-api>.onrender.com`.
+### Render Free (recommended)
+
+1. Open <https://render.com/deploy?repo=https://github.com/nialthony/tron-rescue-engine>.
+2. Sign in/create a Render account and authorize access to the repository if asked.
+3. Review the Blueprint. It uses `rootDir: server`, `plan: free`, build `npm ci && npm run build`, start `npm start`, and health check `/api/health`.
+4. Set `CORS_ORIGINS` to `https://nialthony.github.io`.
+5. Optionally set `TRONGRID_API_KEY`; public TronGrid endpoints work without a key but are rate-limited.
+6. Click **Deploy Blueprint** and wait until `/api/health` reports `status: ok`.
+7. Copy the HTTPS origin, for example `https://tron-rescue-api.onrender.com`. Do not append `/api`.
+8. In the live site, open **Settings → Backend API Connection**, paste the origin, click **Test Connection**, then **Save & Reload**. Alternatively rebuild Pages with `VITE_API_BASE=https://tron-rescue-api.onrender.com ./scripts-deploy-gh-pages.sh`.
+
+The first request after sleep can take about a minute. Re-scan a wallet to recreate report/audit data after free-instance restarts; never treat the free SQLite file as durable storage.
+
+### Railway Free
+
+Railway's Free plan has a monthly resource allowance and sleeps idle services. Create a project from this GitHub repository, set the service root directory to `server`, use build command `npm ci && npm run build`, start command `npm start`, and health check `/api/health`. Add `NODE_ENV=production`, `APP_ENV=production`, `TRUST_PROXY=1`, `CORS_ORIGINS=https://nialthony.github.io`, and optionally `TRONGRID_API_KEY`. Generate a public HTTPS domain, then use that origin in Settings or `VITE_API_BASE`.
 
 For other hosts, see `DEPLOYMENT.md`.
 

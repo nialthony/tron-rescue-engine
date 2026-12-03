@@ -84,7 +84,11 @@ The React frontend can be deployed to GitHub Pages. GitHub Pages cannot run the 
 - **Static demo** (automatic when `VITE_API_BASE` is unset): synthetic data only, clearly labeled.
 - **Full app**: set the `VITE_API_BASE` repository variable to a deployed backend origin (Render/Railway/VPS), or enter the backend URL at runtime in **Settings → Backend API Connection**.
 
-See [docs/GITHUB_PAGES.md](docs/GITHUB_PAGES.md) for step-by-step instructions. The backend can be deployed with the included `render.yaml`.
+See [docs/GITHUB_PAGES.md](docs/GITHUB_PAGES.md) for step-by-step instructions.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/nialthony/tron-rescue-engine)
+
+The included `render.yaml` uses the **Free** plan. Render Free sleeps after inactivity and has an ephemeral filesystem; it does not include a persistent disk.
 
 ## Quick start
 

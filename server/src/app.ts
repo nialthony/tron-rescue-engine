@@ -8,6 +8,9 @@ import { errorHandler, notFound } from './middleware/errors.js';
 
 export function createApp() {
   const app = express();
+  // Render/Railway terminate TLS at one reverse proxy. Trusting that hop lets
+  // express-rate-limit identify clients without enabling permissive `true`.
+  if (config.trustProxy > 0) app.set('trust proxy', config.trustProxy);
   app.disable('x-powered-by');
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(

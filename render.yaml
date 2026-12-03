@@ -1,26 +1,30 @@
-# Render blueprint for the backend API.
+# Free Render blueprint for the backend API.
 # GitHub Pages hosts the static frontend; this service hosts the Express API.
+#
+# Free-tier tradeoff: no persistent disk. SQLite data is ephemeral and is lost
+# when the service redeploys, restarts, or spins down. Wallet scans can always
+# be recreated from public blockchain data.
 services:
   - type: web
     name: tron-rescue-api
     runtime: node
     rootDir: server
-    plan: starter
+    plan: free
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true
-    disk:
-      name: tron-rescue-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
       - key: APP_ENV
         value: production
+      - key: NODE_VERSION
+        value: "20"
+      - key: TRUST_PROXY
+        value: "1"
       - key: DATABASE_URL
-        value: /var/data/tron-rescue.db
+        value: ./data/tron-rescue.db
       - key: CORS_ORIGINS
         sync: false
       - key: TRONGRID_API_KEY
